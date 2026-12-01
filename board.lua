@@ -477,8 +477,10 @@ function board:attack(piece, x, y)
             if p:isAlive() then
                 if piece.attack then
                     piece:attack(p)
-                else
+                elseif p.health<=1 then
                     p:kill(piece)
+                else
+                    p:damage(piece, 1)
                 end
             end
         end

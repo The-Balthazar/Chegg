@@ -294,7 +294,7 @@ local piecetypes; piecetypes = {
     },
     golem = {
         name = 'Golem',
-        desc = 'Golems can move 1 in any direction, and can attack any cardinally adjacent space, dealing splash damage to the two diagonally adjacent spaces next to that.',
+        desc = 'Golems have 2 health, can move 1 in any direction, and can attack any cardinally adjacent space, dealing splash damage to the two diagonally adjacent spaces next to that.',
         cost = 2,
         deck = true,
         moveRange = 1,
@@ -302,9 +302,11 @@ local piecetypes; piecetypes = {
         moveCost = 0,
         dashCost = 1,
         attackCost = 1,
+        health = 2,
         soundMove = 'wood_footstep_medium',
         soundDeath = 'wood_footstep_heavy',
         soundAttack = 'wood_footstep_heavy',
+        soundHurt = 'wood_footstep_medium',
         soundSummon = 'wood_footstep_medium',
         canTravelTo = basic1move,
         canAttackTo = basic1cardinalAttack,
@@ -323,6 +325,9 @@ local piecetypes; piecetypes = {
         attackEffect = function(self, targetX, targetY)
             local board = self.board
             board:createEffectAt('swipe', targetX, targetY)
+        end,
+        onHurt = function(self, instigator, amount)
+            self.quad = genQuad(9, 9)
         end,
         attackAreaPreview = cardinal1estimate,
     },
@@ -982,6 +987,16 @@ function piece:kill(instigator)
     sounds.play(self.typeData.soundDeath, 1, 0.95+0.1*love.math.random())
 end
 
+function piece:damage(instigator, amount)
+    self.health = self.health-amount
+    if self.health<=0 then
+        self:kill(instigator)
+    elseif self.typeData.onHurt then
+        self.typeData.onHurt(self, instigator, amount)
+        sounds.play(self.typeData.soundHurt, 1, 0.95+0.1*love.math.random())
+    end
+end
+
 local summonSickSpiral = genQuad(9, 7)
 
 local hsvcolour = love.graphics.newShader'hsvcolour.vs'
@@ -997,7 +1012,7 @@ function piece:draw(boardXPos, boardYPos, gridXPos, gridYPos)
     love.graphics.setShader(hsvcolour)
     local v = self:canMove() and 1 or self:canSpecial() and 0.5 or 0
     love.graphics.setColor(1, v, 0.5+0.5*v)
-    love.graphics.draw(spriteAtlas, piecetypes[self.type].quad, gridXPos, gridYPos+self.board.scale*spriteSize*0.25, (self.rotation or 0)+(opponent and math.pi or 0), self.board.scale, self.board.scale, spriteSize/2, spriteSize*(opponent and 0.25 or 0.75))
+    love.graphics.draw(spriteAtlas, self.quad or piecetypes[self.type].quad, gridXPos, gridYPos+self.board.scale*spriteSize*0.25, (self.rotation or 0)+(opponent and math.pi or 0), self.board.scale, self.board.scale, spriteSize/2, spriteSize*(opponent and 0.25 or 0.75))
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.setShader()
     if self:hasSummoningSickness() and self:isAlive() then
