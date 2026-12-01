@@ -60,6 +60,9 @@ function preview:draw()
                 if attack.attackDamage==0 then
                     extraText = extraText..('Attack damage: %d\n'):lower():format(attack.attackDamage)
                 end
+                -- if type(item.deck)=='number' then
+                --     extraText = extraText..('Deck limit: %d\n'):lower():format(attack.deck)
+                -- end
                 love.graphics.printf(('Summon cost: %d\n%s\n%s'):lower():format(item.cost, extraText, item.desc:lower()), text, x+10, y+135, width/2-10, 'left', 0, 2, 2)
             end
         end

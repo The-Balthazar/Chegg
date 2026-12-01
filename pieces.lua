@@ -330,7 +330,7 @@ local piecetypes; piecetypes = {
         name = 'Frog',
         desc = 'Frogs can jump to any space up to 2 cardinally adjacent spaces away.\n\nTheir attack can pulls the nearest creature in a given cardinal direction 2 spaces towards them.',
         cost = 2,
-        deck = true,
+        deck = 2,
         moveRange = 2,
         attackRange = 10,
         attackDamage = 0,
@@ -379,7 +379,7 @@ local piecetypes; piecetypes = {
         name_short = 'Skelly',
         desc = 'Skeletons can move 1 in any cardinal direction, and can attack the nearest creature down a given diagonal, up to 3 spaces away.',
         cost = 3,
-        deck = true,
+        deck = 2,
         moveRange = 1,
         attackRange = 3,
         moveCost = 0,
@@ -414,7 +414,7 @@ local piecetypes; piecetypes = {
         name = 'Blaze',
         desc = 'Blazes can move 1 in any diagonal, and can attack the nearest creature down a given cardinal direction, up to 2 spaces away.',
         cost = 3,
-        deck = true,
+        deck = 3,
         moveRange = 1,
         attackRange = 2,
         moveCost = 0,
@@ -450,7 +450,7 @@ local piecetypes; piecetypes = {
         name = 'Phantom',
         desc = 'Phantoms can move to any black space within 2 spaces cardinally or diagonally, and can attack-move to the same.',
         cost = 3,
-        deck = true,
+        deck = 2,
         moveRange = 2,
         attackRange = 2,
         moveCost = 0,
@@ -488,7 +488,7 @@ local piecetypes; piecetypes = {
         name_short = 'E-man',
         desc = 'Endermen get no free move, but can swap places within any creature besides a king that shares a row or column with it, and isn\'t within attack range. It can attack any of the 8 adjacent spaces.',
         cost = 4,
-        deck = true,
+        deck = 3,
         moveRange = 10,
         attackRange = 1,
         dashCost = 1,
@@ -533,7 +533,7 @@ local piecetypes; piecetypes = {
         name = 'Slime',
         desc = 'Slimes can jump to any of the 8 spaces 2 spaces away cardinally or diagonally, and can attack-move to the same.',
         cost = 4,
-        deck = true,
+        deck = 2,
         moveRange = 2,
         attackRange = 2,
         moveCost = 0,
@@ -564,7 +564,7 @@ local piecetypes; piecetypes = {
         name = 'Shulker',
         desc = 'Shulkers can only attack-move, and can only do so targetting the nearest creature down a given knights-move going long-ways first.',
         cost = 4,
-        deck = true,
+        deck = 3,
         moveRange = 2,
         moveCost = 0,
         attackCost = 1,
@@ -604,7 +604,7 @@ local piecetypes; piecetypes = {
         name = 'Parrot',
         desc = 'Parrots can fly up to 2 spaces away in a directly straight or diagonal line. The first time they target a laterally adjacent non-parrot creature, it copies how they would attack for rest of the turn.',
         cost = 5,
-        deck = true,
+        deck = 1,
         moveRange = 2,
         attackRange = 1,
         moveCost = 0,
@@ -729,7 +729,7 @@ local piecetypes; piecetypes = {
         name = 'Wither',
         desc = 'On summon the Wither explodes, killing anything within 1 range.\n\nIt can move 1 in any direction, and can attack the nearest creature down a given cardinal direction, up to 3 spaces away. This inflicts splash damage to the 4 adjacent tiles.',
         cost = 6,
-        deck = true,
+        deck = 1,
         moveRange = 1,
         attackRange = 3,
         moveCost = 0,
@@ -790,16 +790,25 @@ piece.__index = piece
 
 function piece.sanitiseDecklist(deck)
     if type(deck)~='table' then deck = {} end
+    local hash = {}
     for i, card in ipairs(deck) do
         if i>15 then
             deck[i] = nil
         elseif not (piecetypes[card] and piecetypes[card].deck) then
-            deck[i] = 'pig'
+            deck[i] = 'zombie'
+        elseif type(piecetypes[card].deck)=='number' then
+            local count = hash[card] or 0
+            local limit = piecetypes[card].deck
+            if count>=limit then
+                deck[i] = 'zombie'
+            else
+                hash[card] = count+1
+            end
         end
     end
     if #deck<15 then
         for i=#deck+1, 15 do
-            deck[i] = 'pig'
+            deck[i] = 'zombie'
         end
     end
     return deck

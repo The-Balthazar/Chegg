@@ -132,12 +132,15 @@ function deckbuild:new()
             onHover = function() previewItem = key end,
             press = function()
                 if self.deckCount>=15 then return end
+                if type(self.cardsHash[key].deck)=='number' and self.cardsHash[key].deck<=self.deckHash[key] then return end
                 self.deckCount = self.deckCount+1
                 self.deckHash[key] = self.deckHash[key]+1
                 canSave = self.deckCount==15
             end,
             text = '+',
-            activeIf = function() return self.deckCount<15 end,
+            activeIf = function()
+                return self.deckCount<15 and (self.cardsHash[key].deck==true or self.cardsHash[key].deck>self.deckHash[key])
+            end,
         })
         table.insert(self.activepreview.buttons, {
             xy = function()
