@@ -467,8 +467,14 @@ local piecetypes; piecetypes = {
         quadU = genQuad(1, 9),
         image = spriteAtlas,
         canTravelTo = function(self, targetX, targetY)
-            local x, y = targetX%2, targetY%2
-            return x==y
+            local inRange = (targetX%2)==(targetY%2)
+                and math.abs(self.pos[1]-targetX)<=2
+                and math.abs(self.pos[2]-targetY)<=2
+
+            if inRange then
+                local target = self.board:getLivingPieceAt(targetX, targetY)
+                return not target or target.health<=1
+            end
         end,
         attackAreaPreview = function(self, targetX, targetY)
             local coords = {}
@@ -551,7 +557,11 @@ local piecetypes; piecetypes = {
         image = spriteAtlas,
         canTravelTo = function(self, targetX, targetY)
             local x, y = math.abs(self.pos[1]-targetX), math.abs(self.pos[2]-targetY)
-            return (x+y==4 or x+y==2 and x~=y)
+            local inRange = (x==0 or x==2) and (y==0 or y==2)
+            if inRange then
+                local target = self.board:getLivingPieceAt(targetX, targetY)
+                return not target or target.health<=1
+            end
         end,
         attackAreaPreview = function(self, targetX, targetY)
             return
@@ -579,7 +589,9 @@ local piecetypes; piecetypes = {
         quadU = genQuad(4, 9),
         image = spriteAtlas,
         canTravelTo = function(self, targetX, targetY)
-            if not self.board:getLivingPieceAt(targetX, targetY) then return end
+            local target = self.board:getLivingPieceAt(targetX, targetY)
+            if not target then return end
+            if target.health>1 then return end
 
             local lx, ly = self.pos[1], self.pos[2]
             local x, y = (lx-targetX), (ly-targetY)
@@ -624,8 +636,8 @@ local piecetypes; piecetypes = {
             if self.attackAs and self.attackMove and occupant then
                 return piecetypes[self.attackAs].canTravelTo(self, targetX, targetY)
             end
-            local xy = math.abs(self.pos[1]-targetX)+math.abs(self.pos[2]-targetY)
-            return (xy==4 or xy==2 or xy==1) and not occupant
+            local x, y = math.abs(self.pos[1]-targetX), math.abs(self.pos[2]-targetY)
+            return (x==0 or y==0 or x==y) and x<=2 and y<=2 and not occupant
         end,
         canAttackTo = function(self, targetX, targetY)
             if not self.attackAs then
@@ -850,6 +862,7 @@ function piece:new()
     self.attackAreaPreview = typeData.attackAreaPreview
     self.attackEffect = typeData.attackEffect
     self.move = typeData.move
+    self.health = typeData.health or 1
     self.attack = typeData.attack
     self.onStartTurn = typeData.onStartTurn
     self.onFinishAttackTo = typeData.onFinishAttackTo
