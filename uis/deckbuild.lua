@@ -39,7 +39,7 @@ function deckbuild:new()
             self.highestCost = math.max(self.highestCost, v.cost)
         end
     end
-    for i=1, self.highestCost do
+    for i=0, self.highestCost do
         if self.keysByCost[i] then
             self.keysByCost[i].getCount = function()
                 local count = 0
@@ -195,12 +195,12 @@ function deckbuild:draw()
 
         love.graphics.print(('Mana curve:'):lower(), text, 340, 10, 0, 2, 2)
         local peak = 0
-        for i=1, self.highestCost do
+        for i=0, self.highestCost do
             local count = self.keysByCost[i].getCount()
             peak = math.max(peak, count)
         end
-        for i=1, self.highestCost do
-            local x = 340+(i-1)*width
+        for i=0, self.highestCost do
+            local x = 340+(i)*width
             local count = self.keysByCost[i].getCount()
             local barHeightTotal = y-height-120
             local barHeight = barHeightTotal*(count/peak)
