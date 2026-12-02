@@ -80,7 +80,7 @@ function preview:draw()
         if handCardPreview then
             estimatedCost = handCardPreview.cost
         elseif self.board then
-            estimatedCost = self.board:getActionManaCostEstimate()
+            estimatedCost = self.board:getActionManaCostEstimate() or require'pieces'.getTypeData(self.getHand()[handPressIndex]).cost or 0
         end
 
         local estimateBreak

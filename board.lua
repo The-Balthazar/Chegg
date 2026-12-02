@@ -105,7 +105,12 @@ function board:getTileAbsPos(x, y)
 end
 
 function board:getActionManaCostEstimate()
-    if not dragWithPiece then return 0 end
+    if self.highlightSpawnFor then
+        return nil--Let the hand handle it
+    end
+    if not dragWithPiece then
+        return 0
+    end
     if dragWithPiece:hasSummoningSickness() then return 0 end
     local x, y = unpack(self.hoverTile)
     local inbounds = self:isWithinBounds(x, y)
@@ -117,7 +122,7 @@ function board:getActionManaCostEstimate()
     end
     local canAttack = inbounds and dragWithPiece:canAttackTo(x, y)
     if not canAttack then return 0 end
-    return dragWithPiece.typeData.attackCost
+    return dragWithPiece.typeData.attackCost or 0
 end
 
 function board:draw()
