@@ -122,7 +122,7 @@ function preview:draw()
         for i=1, math.max(count, max, 6) do
             local gem = i<=count and gemz.blue or i<=max and gemz.grey or gemz.nul
 
-            if estimateBreak and gem==gemz.blue and (i>estimateBreak or estimateBreak>=max) then
+            if estimateBreak and gem==gemz.blue and (i>estimateBreak or estimateBreak>=count) then
                 gem = gemz.blueG
             elseif estimateBreak and gem==gemz.grey and i<=estimateBreak then
                 gem = gemz.white
