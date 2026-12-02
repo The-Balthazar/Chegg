@@ -16,6 +16,7 @@ local gemz = {
     grey  = genQuad(6, 7),
     white = genQuad(7, 7),
     nul   = genQuad(8, 7),
+    nulW  = genQuad(10, 9),
     teeny = genQuad(10, 7),
 }
 
@@ -46,6 +47,9 @@ function preview:draw()
             if item.desc then
                 love.graphics.setColor(0,0,0)
                 local extraText = ''
+                if item.health then
+                    extraText = extraText..('Health: %d\n'):lower():format(item.health)
+                end
                 if item.moveCost and not item.attackMoveOnly then
                     extraText = extraText..('Move cost: %d\n'):lower():format(item.moveCost)
                 end
@@ -71,11 +75,37 @@ function preview:draw()
         local count, max = self.getManaCount()
         local y = love.graphics.getHeight()
 
+        local estimatedCost = 0
+
+        if handCardPreview then
+            estimatedCost = handCardPreview.cost
+        elseif self.board then
+            estimatedCost = self.board:getActionManaCostEstimate()
+        end
+
+        local estimateBreak
+        if estimatedCost~=0 then
+            estimateBreak = count-estimatedCost
+            if estimateBreak<0 then
+                estimateBreak = count-estimateBreak
+            end
+        end
+
         love.graphics.setColor(1,1,1)
         for i=1, math.max(count, max, 6) do
+            local gem = i<=count and gemz.blue or i<=max and gemz.grey or gemz.nul
+
+            if estimateBreak and gem==gemz.blue and (i>estimateBreak or estimateBreak>=max) then
+                gem = gemz.blueG
+            elseif estimateBreak and gem==gemz.grey and i<=estimateBreak then
+                gem = gemz.white
+            elseif estimateBreak and gem==gemz.nul and i<=estimateBreak then
+                gem = gemz.nulW
+            end
+
             love.graphics.draw(
                 spriteAtlas,
-                i<=count and gemz.blue or i<=max and gemz.grey or gemz.nul,
+                gem,
                 i%2~=0 and spriteSize or 0,
                 y-(i*spriteSize*1.5)-spriteSize*0.5,
                 0, 2, 2

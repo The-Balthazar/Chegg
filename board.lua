@@ -104,6 +104,22 @@ function board:getTileAbsPos(x, y)
             gridSize*self.scale*(y-0.5)+yPos
 end
 
+function board:getActionManaCostEstimate()
+    if not dragWithPiece then return 0 end
+    if dragWithPiece:hasSummoningSickness() then return 0 end
+    local x, y = unpack(self.hoverTile)
+    local inbounds = self:isWithinBounds(x, y)
+    local canMoveTo = inbounds and dragWithPiece:canTravelTo(x, y)
+    if canMoveTo and dragWithPiece:canMove() then
+        return dragWithPiece.typeData.moveCost or 0
+    elseif canMoveTo and dragWithPiece:canDash() then
+        return dragWithPiece.typeData.dashCost or 0
+    end
+    local canAttack = inbounds and dragWithPiece:canAttackTo(x, y)
+    if not canAttack then return 0 end
+    return dragWithPiece.typeData.attackCost
+end
+
 function board:draw()
     local xPos, yPos = self:getBoardOrigin()
 
