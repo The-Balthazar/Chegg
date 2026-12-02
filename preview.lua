@@ -22,6 +22,18 @@ local gemz = {
 
 local handCardPreview, handHoverIndex, handPressIndex
 
+local function gemCost(x,y,c)
+    love.graphics.setColor(1,1,1)
+    love.graphics.draw(spriteAtlas, gemz.teeny, x, y+10, 0, 2, 2, 25, 25)
+    for x=x-20, x-16 do
+        for y=y-2, y+2 do
+            love.graphics.printf(c, text, x, y, 20, 'center', 0, 2, 2)
+        end
+    end
+    love.graphics.setColor(0,0,0)
+    love.graphics.printf(c, text, x-18, y+0, 20, 'center', 0, 2, 2)
+end
+
 function preview:draw()
     if handCardPreview or self.getPreviewItem then
         local item = handCardPreview or self.getPreviewItem()
@@ -45,29 +57,44 @@ function preview:draw()
                 love.graphics.draw(attack.image, attack.quadA, x+10+220, y+30, 0, 2, 2)
             end
             if item.desc then
-                love.graphics.setColor(0,0,0)
-                local extraText = ''
+
+                gemCost(x,y,item.cost)
+                if item.moveCost and not item.attackMoveOnly then
+                    gemCost(x+width/2-25, y+135, item.moveCost)
+                end
+                if item.dashCost then
+                    gemCost(x+width/2+25, y+135, item.dashCost)
+                end
+                if attack.attackMove then
+                    gemCost(x+width/2+110, y+135, attack.attackCost)
+                elseif attack.attackCost then
+                    gemCost(x+width/2+110, y+135, attack.attackCost)
+                end
+
+                local limit = ''
+                if item.moveCost or item.dashCost or attack.attackMove or attack.attackCost then
+                    limit = ('  Costs:\n'):lower()
+                end
+
+                local extraText = limit=='' and '' or '\n'
+                if type(item.deck)=='number' and not self.player then
+                    extraText = extraText..('Limit: %d\n'):lower():format(attack.deck)
+                elseif item.deck and not self.player then
+                    extraText = extraText..('No limit\n'):lower()
+                end
                 if item.health then
                     extraText = extraText..('Health: %d\n'):lower():format(item.health)
                 end
-                if item.moveCost and not item.attackMoveOnly then
-                    extraText = extraText..('Move cost: %d\n'):lower():format(item.moveCost)
-                end
-                if item.dashCost then
-                    extraText = extraText..('Dash cost: %d\n'):lower():format(item.dashCost)
-                end
-                if attack.attackMove then
-                    extraText = extraText..('Attack-move cost: %d\n'):lower():format(item.attackCost)
-                elseif attack.attackCost then
-                    extraText = extraText..('Attack cost: %d\n'):lower():format(attack.attackCost)
-                end
                 if attack.attackDamage==0 then
-                    extraText = extraText..('Attack damage: %d\n'):lower():format(attack.attackDamage)
+                    extraText = extraText..('Damage: %d\n'):lower():format(attack.attackDamage)
                 end
-                -- if type(item.deck)=='number' then
-                --     extraText = extraText..('Deck limit: %d\n'):lower():format(attack.deck)
-                -- end
-                love.graphics.printf(('Summon cost: %d\n%s\n%s'):lower():format(item.cost, extraText, item.desc:lower()), text, x+10, y+135, width/2-10, 'left', 0, 2, 2)
+
+                if extraText=='\n' then extraText = '' end
+                if extraText=='' and limit=='' then
+                    love.graphics.printf(item.desc:lower(), text, x+10, y+135, width/2-10, 'left', 0, 2, 2)
+                else
+                    love.graphics.printf(('%s%s\n%s'):lower():format(limit, extraText, item.desc:lower()), text, x+10, y+135, width/2-10, 'left', 0, 2, 2)
+                end
             end
         end
     end
