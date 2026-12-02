@@ -34,6 +34,44 @@ local function gemCost(x,y,c)
     love.graphics.printf(c, text, x-18, y+0, 20, 'center', 0, 2, 2)
 end
 
+local hcardwidth, hcardheight = 140, 140
+local marginX = 5
+
+function preview:update(delta)
+    if self.getHand then
+        local hand = self.getHand()
+        local squeeze
+
+        if hand[1] then
+            local handwidth = #hand*hcardwidth
+            if handwidth>love.graphics.getWidth()-700 then
+                handwidth = love.graphics.getWidth()-700
+                squeeze = handwidth/#hand
+            end
+
+            local x, y = love.graphics.getWidth()/2-handwidth/2, love.graphics.getHeight()-hcardheight
+
+            for i, v in ipairs(hand) do
+                local y = (handHoverIndex==i or handPressIndex==i) and y-(squeeze and 40 or 20) or y
+
+                if not squeeze then
+                    x = x+marginX
+                end
+                local width = hcardwidth-marginX-marginX
+
+                v.x = math.easeDecay(v.x or x, x, 20, delta)
+                v.y = math.easeDecay(v.y or y, y, 20, delta)
+
+                if not squeeze then
+                    x = x+width+marginX
+                else
+                    x = x+squeeze
+                end
+            end
+        end
+    end
+end
+
 function preview:draw()
     if handCardPreview or self.getPreviewItem then
         local item = handCardPreview or self.getPreviewItem()
@@ -107,7 +145,15 @@ function preview:draw()
         if handCardPreview then
             estimatedCost = handCardPreview.cost
         elseif self.board then
-            estimatedCost = self.board:getActionManaCostEstimate() or require'pieces'.getTypeData(self.getHand()[handPressIndex]).cost or 0
+            estimatedCost = self.board:getActionManaCostEstimate()
+            if not estimatedCost then
+                local piece = self.getHand()[handPressIndex]
+                if piece and piece.type then
+                    estimatedCost = require'pieces'.getTypeData(piece.type).cost or 0
+                else
+                    estimatedCost = 0
+                end
+            end
         end
 
         local estimateBreak
@@ -191,68 +237,48 @@ function preview:draw()
     end
     if self.getHand then
         local hand = self.getHand()
-        local width, height = 140, 140
-        local squeeze
-        local marginX = 5
 
         if hand[1] then
-            local handwidth = #hand*width
-            if handwidth>love.graphics.getWidth()-700 then
-                handwidth = love.graphics.getWidth()-700
-                squeeze = handwidth/#hand
-            end
-
-            local x, y = love.graphics.getWidth()/2-handwidth/2, love.graphics.getHeight()-height
-
             if handPressIndex and not handHoverIndex and self.board then
                 local mx, my = love.mouse.getPosition()
                 local hoverBoard = self.board:screenPosIsOverBoard(mx, my)
                 love.graphics.setLineWidth(self.board.scale*2.5)
                 local tx, ty = self.board:getGridCoordAtPos(mx, my)
-                local x = x+(handPressIndex-1)*(squeeze or width)+(squeeze and width-marginX-marginX or width)/2
-                if hoverBoard and self.board:canSummonAt(self.player, hand[handPressIndex], tx, ty) then
+                local x = hand[handPressIndex].x+(hcardwidth-marginX-marginX)/2
+                local y = hand[handPressIndex].y
+                if hoverBoard and self.board:canSummonAt(self.player, hand[handPressIndex].type, tx, ty) then
                     love.graphics.setColor(0, 0, 1, 1)
-                    love.graphics.line(x, y-(squeeze and 40 or 20), self.board:getTileAbsPos(tx, ty))
+                    love.graphics.line(x, y, self.board:getTileAbsPos(tx, ty))
                 else
                     love.graphics.setColor(1, 1, 1, 1)
-                    love.graphics.line(x, y-(squeeze and 40 or 20), mx, my)
+                    love.graphics.line(x, y, mx, my)
                 end
             end
 
             for i, v in ipairs(hand) do
-                local item = require'pieces'.getTypeData(v)
-                local y = (handHoverIndex==i or handPressIndex==i) and y-(squeeze and 40 or 20) or y
-
-                if not squeeze then
-                    x = x+marginX
-                end
-                local width = width-marginX-marginX
+                local item = require'pieces'.getTypeData(v.type)
+                local width = hcardwidth-marginX-marginX
 
                 love.graphics.setColor(1,1,1)
-                love.graphics.rectangle("fill", x, y, width, height)
+                love.graphics.rectangle("fill", v.x, v.y, width, hcardheight)
                 love.graphics.setColor(0,0,0)
-                love.graphics.printf((item.name_short or item.name):lower(), text, x+10, y+10, width/2-10, 'center', 0, 2, 2)
+                love.graphics.printf((item.name_short or item.name):lower(), text, v.x+10, v.y+10, width/2-10, 'center', 0, 2, 2)
                 love.graphics.setLineWidth(handPressIndex==i and 4 or 2)
-                love.graphics.rectangle("line", x, y, width, height)
+                love.graphics.rectangle("line", v.x, v.y, width, hcardheight)
                 if handHoverIndex~=i then
                     love.graphics.setLineWidth(2)
-                    love.graphics.rectangle("line", x+5, y+5, width-10, height-10)
+                    love.graphics.rectangle("line", v.x+5, v.y+5, width-10, hcardheight-10)
                 end
                 love.graphics.setColor(1,1,1)
-                love.graphics.draw(item.image, item.quad, x+10, y+30, 0, 2, 2)
-                love.graphics.draw(item.image, gemz.teeny, x+width, y+10, 0, 2, 2, 25, 25)
-                for x=x+width-22, x+width-18 do
-                    for y=y-2, y+2 do
+                love.graphics.draw(item.image, item.quad, v.x+10, v.y+30, 0, 2, 2)
+                love.graphics.draw(item.image, gemz.teeny, v.x+width, v.y+10, 0, 2, 2, 25, 25)
+                for x=v.x+width-22, v.x+width-18 do
+                    for y=v.y-2, v.y+2 do
                         love.graphics.printf(item.cost, text, x, y, 20, 'center', 0, 2, 2)
                     end
                 end
                 love.graphics.setColor(0,0,0)
-                love.graphics.printf(item.cost, text, x+width-20, y+0, 20, 'center', 0, 2, 2)
-                if not squeeze then
-                    x = x+width+marginX
-                else
-                    x = x+squeeze
-                end
+                love.graphics.printf(item.cost, text, v.x+width-20, v.y+0, 20, 'center', 0, 2, 2)
             end
         end
     end
@@ -297,12 +323,12 @@ function preview:mousemoved(x, y, xDelta, yDelta, istouch, intercepted)
         self:sendData(('PREVIEW HOVER: %s'):format(tostring(handHoverIndex)))
     end
     if handHoverIndex then
-        handCardPreview = require'pieces'.getTypeData(self.getHand()[handHoverIndex])
+        handCardPreview = require'pieces'.getTypeData(self.getHand()[handHoverIndex].type)
         return true
     else
         handCardPreview = nil
         if handPressIndex and self.board:screenPosIsOverBoard(x,y) then
-            self.board:setHighlightDamageSpawnFor(self.getHand()[handPressIndex], self.board:getGridCoordAtPos(x,y))
+            self.board:setHighlightDamageSpawnFor(self.getHand()[handPressIndex].type, self.board:getGridCoordAtPos(x,y))
             return true
         end
     end
@@ -319,7 +345,7 @@ function preview:mousepressed(x, y, button, istouch, presses, intercepted)
     for i, v in ipairs(self.buttons) do v.hover = nil end
     local oldHandPressIndex = handPressIndex
     handPressIndex = mouseOverCard(self, x, y)
-    if handHoverIndex and not self.board:canSummon(self.player, self.getHand()[handHoverIndex]) then
+    if handHoverIndex and not self.board:canSummon(self.player, self.getHand()[handHoverIndex].type) then
         handPressIndex = nil
         self:sendData('PREVIEW PRESS: nil')
         return true
@@ -348,14 +374,14 @@ function preview:mousereleased(x, y, button, istouch, presses, intercepted)
     for i, v in ipairs(self.buttons) do v.pressed = nil end
     if handPressIndex and not handHoverIndex then
         local hand = self.getHand()
-        if self.board:canSummon(self.player, hand[handPressIndex]) then
+        if self.board:canSummon(self.player, hand[handPressIndex].type) then
             local hoverBoard = self.board:screenPosIsOverBoard(x, y)
             local tx, ty = self.board:getGridCoordAtPos(x, y)
             if hoverBoard
-            and self.board:canSummonAt(self.player, hand[handPressIndex], tx, ty) then
+            and self.board:canSummonAt(self.player, hand[handPressIndex].type, tx, ty) then
                 local card = table.remove(hand, handPressIndex)
                 if card then
-                    self.board:summonAt(self.player, card, tx, ty)
+                    self.board:summonAt(self.player, card.type, tx, ty)
                 end
             end
         end

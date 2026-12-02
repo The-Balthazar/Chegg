@@ -5,7 +5,11 @@ function player:new()
     setmetatable(self, player)
     self.mana = self.mana or 0
     self.manaMax = self.manaMax or 0
-    self.hand = self.hand or {'king'}
+    if self.opponent then
+        self.hand = self.hand or {{type='king', x=love.graphics.getWidth()/2-65, y=-140}}
+    else
+        self.hand = self.hand or {{type='king', x=love.graphics.getWidth()/2-65, y=love.graphics.getHeight()}}
+    end
     self.summons = self.summons or {}
     self.deck = require'pieces'.sanitiseDecklist(self.deck or {
         'zombie',
@@ -58,13 +62,16 @@ function player:shuffle()
     return true
 end
 
-function player:draw(card)
+function player:drawCard(card)
     if self.dead then return end
     if not self.hand or not self.deck or not (card or self.deck[1]) then return end
-    if self==self.board.otherplayer then
-        table.insert(self.hand, 1, card or table.remove(self.deck))
+    local x = love.graphics.getWidth()-140
+    local y = love.graphics.getHeight()-#self.deck*10-80
+
+    if self.opponent then
+        table.insert(self.hand, 1, card or {type=table.remove(self.deck), x=0, y=-70})
     else
-        table.insert(self.hand, card or table.remove(self.deck))
+        table.insert(self.hand, card or {type=table.remove(self.deck), x=x, y=y})
     end
     sounds.play('paper_grab', 1, 0.95+0.1*love.math.random())
     return true
@@ -95,7 +102,7 @@ end
 function player:stealCardFromDeckOf(other)
     if self.dead or other.dead then return end
     if not (self.deck and other.deck[1]) then return end
-    self:draw(table.remove(other.deck))
+    self:drawCard({type=table.remove(other.deck), x=0, y=0})
 end
 
 function player:canEndTurn()
@@ -115,7 +122,7 @@ function player:startTurn()
     local turnNo = self.board.turn
     if turnNo<=0 then return true end
     if turnNo~=1 then
-        self:draw()
+        self:drawCard()
     end
     self.manaMax = math.min(6, self.manaMax+1)
     self.mana = self.manaMax

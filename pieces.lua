@@ -118,9 +118,9 @@ local piecetypes; piecetypes = {
         end,
         onSummon = function(self)
             self.player:shuffle()
-            self.player:draw()
-            self.player:draw()
-            self.player:draw()
+            self.player:drawCard()
+            self.player:drawCard()
+            self.player:drawCard()
             if self.player==self.board.localplayer then
                 self.board:endTurn(self.player)
             end
@@ -218,10 +218,10 @@ local piecetypes; piecetypes = {
         quadU = genQuad(4, 8),
         image = spriteAtlas,
         onSummon = function(self)
-            self.player:draw()
+            self.player:drawCard()
         end,
         onKill = function(self, instigator)
-            self.player:draw()
+            self.player:drawCard()
         end,
     },
     rabbit = {
@@ -247,7 +247,7 @@ local piecetypes; piecetypes = {
         end,
         onMoveTo = function(self, targetX, targetY)
             if self.board:getLivingPieceAt((self.pos[1]+targetX)/2, (self.pos[2]+targetY)/2) then
-                self.player:draw()
+                self.player:drawCard()
             end
         end,
     },

@@ -13,6 +13,14 @@ function table.copy(t,new)
     return new
 end
 
+function table.findInHand(a,f)
+    for i, v in ipairs(a) do
+        if v.type==f then
+            return i
+        end
+    end
+end
+
 function table.find(a,f)
     for i, v in ipairs(a) do
         if v==f then

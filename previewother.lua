@@ -19,6 +19,44 @@ local function drawCardBack(x, y, width, height)
     love.graphics.setColor(1,1,1)
 end
 
+local hcardwidth, hcardheight = 140, 140
+local marginX = 5
+
+function preview:update(delta)
+    if self.getHand then
+        local hand = self.getHand()
+        local squeeze
+
+        if hand[1] then
+            local handwidth = #hand*hcardwidth
+            if handwidth>love.graphics.getWidth()-700 then
+                handwidth = love.graphics.getWidth()-700
+                squeeze = handwidth/#hand
+            end
+
+            local x, y = love.graphics.getWidth()/2-handwidth/2, -90
+
+            for i, v in ipairs(hand) do
+                local y = (self.handHoverIndex==i or self.handPressIndex==i) and y-(squeeze and 40 or 20) or y
+
+                if not squeeze then
+                    x = x+marginX
+                end
+                local width = hcardwidth-marginX-marginX
+
+                v.x = math.easeDecay(v.x or x, x, 20, delta)
+                v.y = math.easeDecay(v.y or y, y, 20, delta)
+
+                if not squeeze then
+                    x = x+hcardwidth+marginX
+                else
+                    x = x+squeeze
+                end
+            end
+        end
+    end
+end
+
 function preview:draw()
     -- if self.getManaCount then
     --     local count, max = self.getManaCount()
@@ -37,11 +75,11 @@ function preview:draw()
     -- end
     if self.getDeckSize then
         local deck = self.getDeckSize()
-        local width, height = 140, 80
+        local height = 80
         local x, y = 0, 80
         local king = require'pieces'.getTypeData'king'
         for i=1, deck do
-            drawCardBack(x, y, width, height)
+            drawCardBack(x, y, hcardwidth, height)
             y=y-10
         end
         if deck~=0 then
@@ -50,51 +88,23 @@ function preview:draw()
     end
     if self.getHand then
         local hand = self.getHand()
-        local width, height = 140, 140
-        local squeeze
-        local marginX = 5
 
         if hand[1] then
-            local handwidth = #hand*width
-            if handwidth>love.graphics.getWidth()-700 then
-                handwidth = love.graphics.getWidth()-700
-                squeeze = handwidth/#hand
-            end
-
-            local x, y = love.graphics.getWidth()/2-handwidth/2, -90
-
             if self.handPressIndex and not self.handHoverIndex and self.board and self.board.otherHoverTile[1] and self.board.otherHoverTile[2] then
                 local tx, ty = unpack(self.board.otherHoverTile)
                 local mx, my = self.board:getTileAbsPos(tx, ty)
-                local x = x+(self.handPressIndex-1)*(squeeze or width)+(squeeze and width-marginX-marginX or width)/2
-                -- if hoverBoard and self.board:canSummonAt(self.player, hand[self.handPressIndex], tx, ty) then
-                --     love.graphics.setColor(0, 0, 1, 1)
-                -- else
-                    love.graphics.setColor(1, 1, 1, 1)
-                -- end
+                local x = hand[self.handPressIndex].x+(hcardwidth-marginX-marginX)/2
+                local y = hand[self.handPressIndex].y
+                love.graphics.setColor(1, 1, 1, 1)
                 love.graphics.setLineWidth(self.board.scale*2.5)
-                love.graphics.line(x, y-20+height, mx, my)
+                love.graphics.line(x, y+hcardheight, mx, my)
             end
 
             local king = require'pieces'.getTypeData'king'
 
             for i, v in ipairs(hand) do
-                local item = require'pieces'.getTypeData(v)
-                local y = (self.handHoverIndex==i or self.handPressIndex==i) and y-(squeeze and 40 or 20) or y
-
-                if not squeeze then
-                    x = x+marginX
-                end
-                local width = width-marginX-marginX
-
-                drawCardBack(x, y, width, height)
-                love.graphics.draw(king.image, king.quad, x+10, y+30, 0, 2, 2)
-
-                if not squeeze then
-                    x = x+width+marginX
-                else
-                    x = x+squeeze
-                end
+                drawCardBack(v.x, v.y, hcardwidth-marginX-marginX, hcardheight)
+                love.graphics.draw(king.image, king.quad, v.x+10, v.y+30, 0, 2, 2)
             end
         end
     end

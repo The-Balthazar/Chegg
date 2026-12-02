@@ -65,6 +65,7 @@ function game:new()
             startingDeck = table.copy(self.opponentDeck),
             onDefeat = endscreen,
             rng = self.rng,
+            opponent = true,
         }
         self.opponentDeck = nil
     end
@@ -132,6 +133,12 @@ function game:update(delta)
     if self.activeboard then
         self.activeboard:update(delta)
     end
+    if self.activepreview then
+        self.activepreview:update(delta)
+    end
+    if self.otherpreview then
+        self.otherpreview:update(delta)
+    end
     EnetHandle(function(data)
         if data=='MSG: disconnected' then
             self.otherDisconnected = true
@@ -180,10 +187,10 @@ function game:update(delta)
             local t, x, y = data:match': (%a*) (%d*) (%d*)'
             local hand = self.otherplayer:getHand()
             local pressI = self.otherpreview:getHandPressIndex()
-            if hand[pressI]==t then
+            if hand[pressI].type==t then
                 table.remove(hand, pressI)
             else
-                local found = table.find(hand,pressI)
+                local found = table.findInHand(hand,t)
                 if found then
                     print"WARNING: Opponent summoned a creature that doesn't match what they were mousing over."
                     table.remove(hand, found)
