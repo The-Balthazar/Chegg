@@ -12,11 +12,11 @@ text:setFilter('nearest', 'nearest')
 
 local gemz = {
     blue  = genQuad(4, 7),
-    blueG = genQuad(5, 7),
+    blueH = genQuad(5, 7),
     grey  = genQuad(6, 7),
-    white = genQuad(7, 7),
+    greyH = genQuad(7, 7),
     nul   = genQuad(8, 7),
-    nulW  = genQuad(10, 9),
+    nulH  = genQuad(10, 9),
     teeny = genQuad(10, 7),
 }
 
@@ -123,11 +123,11 @@ function preview:draw()
             local gem = i<=count and gemz.blue or i<=max and gemz.grey or gemz.nul
 
             if estimateBreak and gem==gemz.blue and (i>estimateBreak or estimateBreak>=count) then
-                gem = gemz.blueG
+                gem = gemz.blueH
             elseif estimateBreak and gem==gemz.grey and i<=estimateBreak then
-                gem = gemz.white
+                gem = gemz.greyH
             elseif estimateBreak and gem==gemz.nul and i<=estimateBreak then
-                gem = gemz.nulW
+                gem = gemz.nulH
             end
 
             love.graphics.draw(
