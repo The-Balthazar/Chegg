@@ -126,6 +126,19 @@ local piecetypes; piecetypes = {
             end
         end,
     },
+    tutorial = {
+        name = 'Tutorial King',
+        desc = 'To summon a piece, drag its card onto the board. The summon cost is in a top corner.\n\nPieces can\'t act the turn they are summoned, and each other turn can move, then either dash or attack. The costs are listed above, in that order, with diagrams.\n\nMove, dash or attack by dragging pieces.',
+        quad = genQuad(1, 1),
+        quadM = genQuad(9, 2),
+        quadA = genQuad(10, 2),
+        quadU = genQuad(1, 8),
+        image = spriteAtlas,
+        cost = 0,
+        moveCost = 1,
+        dashCost = 1,
+        attackCost = 1,
+    },
     zombie = {
         name = 'Zombie',
         desc = 'Zombies can only move forwards and diagonally forwards, and can only attack directly adjacent spaces.',

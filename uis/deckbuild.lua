@@ -111,6 +111,64 @@ function deckbuild:new()
         }
     }
 
+    table.insert(self.activepreview.buttons, {
+        xy = function()
+            local width, height, x, y, scale = selectionPosData(self)
+            return x+(-1)*width, y
+        end,
+        widthheight = function() return selectionPosData(self) end,
+        text = 'all',
+        onHover = function() previewItem = 'tutorial' end,
+    })
+    table.insert(self.activepreview.buttons, {
+        xy = function()
+            local width, height, x, y, scale = selectionPosData(self)
+            return x+(-0.9)*width, y-height
+        end,
+        widthheight = function()
+            local width, height = selectionPosData(self)
+            return width*0.8, height*0.8
+        end,
+        onHover = function() previewItem = 'tutorial' end,
+        press = function()
+            if self.deckCount>=15 then return end
+            for i, key in ipairs(self.cardsArray) do
+                if not (type(self.cardsHash[key].deck)=='number' and self.cardsHash[key].deck<=self.deckHash[key]) then
+                    self.deckCount = self.deckCount+1
+                    self.deckHash[key] = self.deckHash[key]+1
+                end
+            end
+            canSave = self.deckCount==15
+        end,
+        text = '+',
+        activeIf = function()
+            return self.deckCount<15
+        end,
+    })
+    table.insert(self.activepreview.buttons, {
+        xy = function()
+            local width, height, x, y, scale = selectionPosData(self)
+            return x+(-0.9)*width, y+height*1.2
+        end,
+        widthheight = function()
+            local width, height = selectionPosData(self)
+            return width*0.8, height*0.8
+        end,
+        onHover = function() previewItem = 'tutorial' end,
+        press = function()
+            if self.deckCount==0 then return end
+            for i, key in ipairs(self.cardsArray) do
+                if self.deckHash[key]>0 then
+                    self.deckCount = self.deckCount-1
+                    self.deckHash[key] = self.deckHash[key]-1
+                end
+            end
+            canSave = self.deckCount==15
+        end,
+        text = '-',
+        activeIf = function() return self.deckCount~=0 end,
+    })
+
     for i, key in ipairs(self.cardsArray) do
         table.insert(self.activepreview.buttons, {
             xy = function()
