@@ -116,9 +116,6 @@ function preview:draw()
                 end
 
                 local limit = ''
-                if item.dashCost and attack.attackCost then
-                    love.graphics.draw(maor, x+width/2+42, y+133, 0, 2, 2)
-                end
                 if item.moveCost or item.dashCost or attack.attackMove or attack.attackCost then
                     limit = ('  Costs:\n'):lower()
                 end
