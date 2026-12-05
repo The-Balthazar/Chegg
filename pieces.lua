@@ -160,7 +160,7 @@ local piecetypes; piecetypes = {
     },
     creeper = {
         name = 'Creeper',
-        desc = 'Creepers can move 1 space in any direction, and attack by exploding, killing everything within 1 range.',
+        desc = 'Creepers can move 1 space in any direction, and attack by exploding, damaging everything within 1 range.',
         cost = 1,
         deck = true,
         moveRange = 1,
