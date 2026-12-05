@@ -18,6 +18,7 @@ local gemz = {
     nul   = genQuad(8, 7),
     nulH  = genQuad(10, 9),
     teeny = genQuad(10, 7),
+    teenG = genQuad(1, 10),
 }
 
 local handCardPreview, handHoverIndex, handPressIndex
@@ -136,8 +137,9 @@ function preview:draw()
             end
         end
     end
+    local mana, manamax
     if self.getManaCount then
-        local count, max = self.getManaCount()
+        mana, manamax = self.getManaCount()
         local y = love.graphics.getHeight()
 
         local estimatedCost = 0
@@ -158,17 +160,17 @@ function preview:draw()
 
         local estimateBreak
         if estimatedCost~=0 then
-            estimateBreak = count-estimatedCost
+            estimateBreak = mana-estimatedCost
             if estimateBreak<0 then
-                estimateBreak = count-estimateBreak
+                estimateBreak = mana-estimateBreak
             end
         end
 
         love.graphics.setColor(1,1,1)
-        for i=1, math.max(count, max, 6) do
-            local gem = i<=count and gemz.blue or i<=max and gemz.grey or gemz.nul
+        for i=1, math.max(mana, manamax, 6) do
+            local gem = i<=mana and gemz.blue or i<=manamax and gemz.grey or gemz.nul
 
-            if estimateBreak and gem==gemz.blue and (i>estimateBreak or estimateBreak>=count) then
+            if estimateBreak and gem==gemz.blue and (i>estimateBreak or estimateBreak>=mana) then
                 gem = gemz.blueH
             elseif estimateBreak and gem==gemz.grey and i<=estimateBreak then
                 gem = gemz.greyH
@@ -271,7 +273,7 @@ function preview:draw()
                 end
                 love.graphics.setColor(1,1,1)
                 love.graphics.draw(item.image, item.quad, v.x+10, v.y+30, 0, 2, 2)
-                love.graphics.draw(item.image, gemz.teeny, v.x+width, v.y+10, 0, 2, 2, 25, 25)
+                love.graphics.draw(item.image, item.cost>mana and gemz.teenG or gemz.teeny, v.x+width, v.y+10, 0, 2, 2, 25, 25)
                 for x=v.x+width-22, v.x+width-18 do
                     for y=v.y-2, v.y+2 do
                         love.graphics.printf(item.cost, text, x, y, 20, 'center', 0, 2, 2)
