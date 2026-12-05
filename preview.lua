@@ -20,6 +20,8 @@ local gemz = {
     teeny = genQuad(10, 7),
     teenG = genQuad(1, 10),
 }
+local maor = love.graphics.newImage'or.png'
+maor:setFilter('nearest', 'nearest')
 
 local handCardPreview, handHoverIndex, handPressIndex
 
@@ -98,6 +100,9 @@ function preview:draw()
             if item.desc then
 
                 gemCost(x,y,item.cost)
+                if item.dashCost and attack.attackCost then
+                    love.graphics.draw(maor, x+width/2+43, y+133, 0, 2, 2)
+                end
                 if item.moveCost and not item.attackMoveOnly then
                     gemCost(x+width/2-25, y+135, item.moveCost)
                 end
